@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Norsk på veien</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a3d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Norsk">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,500&display=swap">
+<style>
+/* Layout: one narrow column like a cab-mounted phone; sticky road-sign header, chips, phrase cards */
+:root {
+  --bg: #eef1f4;
+  --card: #ffffff;
+  --ink: #14213d;
+  --muted: #5b6478;
+  --line: #d6dce5;
+  --accent: #c8102e;      /* Norwegian flag red */
+  --sign: #0b4f8a;        /* road information blue */
+  --eroad: #0f7a3c;       /* European route shield green */
+  --chip: #e2e7ee;
+  --pron: #0b4f8a;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1522; --card: #172133; --ink: #e8edf5; --muted: #9aa5b9; --line: #26324a;
+    --accent: #ff4d63; --sign: #1f6fb8; --eroad: #1d9a52; --chip: #1f2b40; --pron: #8cc4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1522; --card: #172133; --ink: #e8edf5; --muted: #9aa5b9; --line: #26324a;
+  --accent: #ff4d63; --sign: #1f6fb8; --eroad: #1d9a52; --chip: #1f2b40; --pron: #8cc4ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Header styled as a blue Norwegian road sign */
+header.sign { position: relative; overflow: hidden; color: #fff; background: linear-gradient(180deg, #0a3d6e 0%, #0b4f8a 55%, #2a78b8 100%); }
+.fjord { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; pointer-events: none; }
+header.sign .wrap { position: relative; padding-block: 22px 34px; display: flex; flex-direction: column; gap: 6px; }
+header.sign .top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.shield { flex: none; background: var(--eroad); color: #fff; border: 3px solid #fff; border-radius: 8px; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1; padding: 5px 10px; letter-spacing: .02em; }
+.km { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: .04em; border: 2px solid rgba(255,255,255,.85); border-radius: 6px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.sign h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(40px, 10vw, 64px); line-height: .95; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+.sign .sub { margin: 4px 0 0; font-size: 16px; opacity: .92; max-width: 34em; }
+.sign .dedic { margin: 12px 0 0; align-self: flex-start; font-size: 15px; font-weight: 500; font-style: italic; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 6px 14px; backdrop-filter: blur(4px); }
+.sign .dedic span { font-style: normal; font-weight: 600; color: #ffd34d; }
+
+/* Sticky tools */
+.tools { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sign); }
+.tools .wrap { padding-block: 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.search { flex: 1; min-width: 0; position: relative; }
+.search input { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px 11px 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); }
+input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--sign); outline-offset: 2px; }
+.mode { display: flex; background: var(--chip); border-radius: 10px; padding: 3px; flex: none; }
+.mode button { font: inherit; font-weight: 600; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+.mode button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-inline: -4px; padding-inline: 4px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font: inherit; font-size: 14px; font-weight: 600; border: 1px solid transparent; background: var(--chip); color: var(--ink); padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chip .n { font-weight: 500; opacity: .6; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+main .wrap { padding-block: 18px 48px; display: flex; flex-direction: column; gap: 14px; }
+.notice { font-size: 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; }
+.tip { font-size: 15px; color: var(--ink); background: color-mix(in srgb, var(--sign) 10%, var(--card)); border-radius: 10px; padding: 12px 14px; }
+.tip b { font-family: var(--display); letter-spacing: .06em; text-transform: uppercase; font-size: 13px; color: var(--sign); display: block; margin-bottom: 2px; }
+:root[data-theme="dark"] .tip b { color: var(--pron); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tip b { color: var(--pron); } }
+
+details.legend { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+details.legend summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+details.legend ul { margin: 0 0 14px; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+details.legend code { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--pron); }
+
+h2.cat { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 10px 0 -4px; letter-spacing: .01em; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.card .txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pl { font-size: 15px; color: var(--muted); }
+.no { font-family: var(--display); font-weight: 700; font-size: 25px; line-height: 1.15; overflow-wrap: anywhere; }
+.pr { font-size: 17px; font-weight: 500; font-style: italic; color: var(--pron); overflow-wrap: anywhere; }
+.pr::before { content: "["; opacity: .5; font-style: normal; }
+.pr::after { content: "]"; opacity: .5; font-style: normal; }
+.note { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.acts { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.ib { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: var(--chip); color: var(--ink); }
+.ib svg { width: 22px; height: 22px; }
+.ib.play { background: var(--sign); color: #fff; }
+.ib.slow { width: 44px; height: 30px; border-radius: 8px; font: 600 12px var(--body); }
+.ib.star[aria-pressed="true"] { color: var(--accent); }
+.ib.star[aria-pressed="true"] svg path { fill: currentColor; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+
+/* Practice mode */
+.drill { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.drill .meta { font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.drill .q { font-size: 22px; font-weight: 600; text-wrap: balance; }
+.drill .a { display: flex; flex-direction: column; gap: 6px; align-items: center; min-height: 92px; justify-content: center; }
+.drill .a .no { font-size: 32px; }
+.drill .hidden-a { color: var(--muted); font-size: 15px; }
+.btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; font-size: 16px; border-radius: 10px; padding: 12px 18px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--sign); color: #fff; border-color: transparent; }
+.btn.good { background: var(--eroad); color: #fff; border-color: transparent; }
+.score { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+footer { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } .card.speaking { border-color: var(--sign); } }
+</style>
+
+<header class="sign">
+  <svg class="fjord" viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 150 L90 70 L150 110 L230 40 L320 120 L380 85 L470 140 L560 60 L640 115 L720 75 L800 120 L800 220 L0 220Z" fill="#ffffff" fill-opacity=".10"/>
+    <path d="M230 40 L255 62 L242 60 L230 70 L218 58 L205 62Z M560 60 L584 82 L571 80 L560 90 L548 79 L536 82Z" fill="#ffffff" fill-opacity=".55"/>
+    <path d="M0 185 L120 120 L190 150 L300 95 L410 160 L520 110 L620 150 L700 125 L800 160 L800 220 L0 220Z" fill="#06223f" fill-opacity=".45"/>
+    <path d="M340 220 L392 165 L408 165 L460 220Z" fill="#0b1626" fill-opacity=".55"/>
+    <path d="M400 168 L400 176 M400 184 L400 196 M400 204 L400 220" stroke="#ffd34d" stroke-width="3"/>
+  </svg>
+  <div class="wrap">
+    <div class="top">
+      <div class="shield" aria-hidden="true">E6</div>
+      <div class="km" aria-hidden="true">Oslo 0 · Trondheim 495 · Narvik 1373</div>
+    </div>
+    <h1>Norsk på veien</h1>
+    <p class="sub">Słownik polsko-norweski dla kierowcy: w pracy, w trasie i w urzędzie</p>
+    <p class="dedic">Dla Taty, od kochanego syna. Szerokiej drogi! <span lang="nb">God tur, pappa!</span></p>
+  </div>
+</header>
+
+<div class="tools">
+  <div class="wrap">
+    <div class="row">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Szukaj po polsku lub norwesku" autocomplete="off" aria-label="Szukaj zwrotu">
+      </label>
+      <div class="mode" role="group" aria-label="Tryb">
+        <button id="m-list" aria-pressed="true">Lista</button>
+        <button id="m-drill" aria-pressed="false">Ćwicz</button>
+      </div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Kategorie"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap" id="out"></div>
+</main>
+
+<script>
+const CATS = [
+  { id: "small", name: "Small talk",
+    tip: "Norwegowie mówią do każdego „du” (ty), także do szefa i urzędnika. Najbezpieczniejszy temat to pogoda. Gdy spotykasz kogoś znowu, powiedz „Takk for sist”." },
+  { id: "praca", name: "Załadunek i rozładunek",
+    tip: "Na terminalu zwykle najpierw „melde seg” (zgłosić się) w biurze lub przez okienko. Rampa to „rampe”, naczepa to „henger”, list przewozowy to „fraktbrev”." },
+  { id: "telefon", name: "Telefon do firmy",
+    tip: "Norwegowie często odbierają samym imieniem: „Ja, det er Ola”. Gdy rozmowa idzie za szybko, poproś o SMS: „Kan du sende meg en melding?”." },
+  { id: "droga", name: "W trasie",
+    tip: "Zimą przełęcze („fjellovergang”) bywają zamknięte albo jedzie się w kolumnie za pługiem („kolonnekjøring”). Informacja drogowa: telefon 175 lub vegvesen.no." },
+  { id: "pogoda", name: "Pogoda i zima",
+    tip: "Stan dróg na żywo: vegvesen.no/trafikk albo telefon 175. „Stengt” = zamknięte, „glatt” = ślisko, „ras” = osuwisko lub lawina." },
+  { id: "warsztat", name: "Awaria i warsztat",
+    tip: "Podając miejsce, mów numer drogi i kierunek, np. „E6, nord for Trondheim”. Laweta / pomoc drogowa to „bergingsbil”." },
+  { id: "urzad", name: "Urząd i policja",
+    tip: "NAV = ubezpieczenia i zasiłki, Skatteetaten = podatki (skattekort, D-nummer). Masz prawo poprosić o tłumacza: „Kan jeg få en tolk?”." },
+  { id: "zdrowie", name: "Lekarz i apteka",
+    tip: "113 = karetka. 116 117 = legevakt (nocna i świąteczna pomoc lekarska). Leki bez recepty kupisz w „apotek”." },
+  { id: "sklep", name: "Sklep i jedzenie",
+    tip: "Prawie wszędzie płaci się kartą. Przy kasie usłyszysz często „Trenger du pose?” — czy potrzebujesz torby." },
+  { id: "sos", name: "Nagłe wypadki",
+    tip: "112 = policja, 113 = karetka, 110 = straż pożarna. Numery działają bez karty SIM." },
+  { id: "liczby", name: "Liczby i czas",
+    tip: "Uwaga: „halv tre” to 2:30, a nie 3:30! Norwegowie liczą „pół do trzeciej”, tak jak po polsku „wpół do trzeciej”." },
+];
+
+// [category, Polish, Norwegian, pronunciation, optional note]
+const P = [
+  ["small","Cześć!","Hei!","HEJ"],
+  ["small","Dzień dobry (rano)","God morgen","gu MO-ren"],
+  ["small","Dzień dobry","God dag","gu DAG"],
+  ["small","Dobry wieczór","God kveld","gu KWEL"],
+  ["small","Jak się masz?","Hvordan har du det?","WUR-dan har dü DE"],
+  ["small","Dobrze, dziękuję. A ty?","Bare bra, takk. Og du?","BA-re BRA, tak. o DÜ"],
+  ["small","Dziękuję","Takk","TAK"],
+  ["small","Bardzo dziękuję","Tusen takk","TÜ-sen TAK","Dosłownie: tysiąc dzięki"],
+  ["small","Nie ma za co","Bare hyggelig","BA-re HÜ-ge-li"],
+  ["small","Przepraszam","Unnskyld","ÜN-szül"],
+  ["small","Nazywam się…","Jeg heter …","jaj HE-ter …"],
+  ["small","Jestem z Polski","Jeg er fra Polen","jaj er fra PU-len"],
+  ["small","Jestem kierowcą ciężarówki","Jeg er lastebilsjåfør","jaj er LAS-te-bil-szo-för"],
+  ["small","Mówię trochę po norwesku","Jeg snakker litt norsk","jaj SNA-ker lit NOSZK"],
+  ["small","Nie rozumiem","Jeg forstår ikke","jaj for-STOR I-ke"],
+  ["small","Możesz mówić wolniej?","Kan du snakke saktere?","kan dü SNA-ke SAK-te-re"],
+  ["small","Mówisz po angielsku?","Snakker du engelsk?","SNA-ker dü EN-gelsk"],
+  ["small","Ładna dziś pogoda!","Fint vær i dag!","FINT wer i DAG"],
+  ["small","Ale dziś zimno","Det er kaldt i dag","de er KALT i DAG"],
+  ["small","Ciągle pada","Det regner hele tiden","de RAJ-ner HE-le TI-den"],
+  ["small","Skąd jesteś?","Hvor kommer du fra?","WUR KO-mer dü FRA"],
+  ["small","Jak długo tu pracujesz?","Hvor lenge har du jobbet her?","wur LEN-ge har dü JO-bet HER"],
+  ["small","Masz dzieci?","Har du barn?","har dü BARN"],
+  ["small","Mam dwoje dzieci","Jeg har to barn","jaj har TU BARN"],
+  ["small","Lubisz piłkę nożną?","Liker du fotball?","LI-ker dü FOT-bal"],
+  ["small","Masz plany na weekend?","Har du noen planer for helgen?","har dü NU-en PLA-ner for HEL-gen"],
+  ["small","Miło cię poznać","Hyggelig å treffe deg","HÜ-ge-li o TRE-fe daj"],
+  ["small","Dzięki za ostatnio","Takk for sist","TAK for SIST","Mówi się przy kolejnym spotkaniu"],
+  ["small","Miłego dnia!","Ha en fin dag!","HA en FIN DAG"],
+  ["small","Na razie / trzymaj się","Ha det bra!","HA de BRA"],
+  ["small","Do zobaczenia","Vi ses!","wi SES"],
+  ["small","Na zdrowie!","Skål!","SKOL"],
+
+  ["praca","Przyjechałem po ładunek","Jeg er her for å hente last","jaj er HER for o HEN-te LAST"],
+  ["praca","Mam dostawę dla…","Jeg har en levering til …","jaj har en le-WE-ring til …"],
+  ["praca","Gdzie mam się zgłosić?","Hvor skal jeg melde meg?","wur skal jaj ME-le maj"],
+  ["praca","Gdzie jest biuro?","Hvor er kontoret?","wur er kun-TU-re"],
+  ["praca","Na którą rampę mam podjechać?","Hvilken rampe skal jeg til?","WIL-ken RAM-pe skal jaj TIL"],
+  ["praca","Oto list przewozowy (CMR)","Her er fraktbrevet","her er FRAKT-bre-we"],
+  ["praca","Oto dokumenty","Her er papirene","her er pa-PI-re-ne"],
+  ["praca","Kiedy mogę rozładować?","Når kan jeg losse?","nor kan jaj LO-se"],
+  ["praca","Kiedy mogę załadować?","Når kan jeg laste?","nor kan jaj LAS-te"],
+  ["praca","Jak długo muszę czekać?","Hvor lenge må jeg vente?","wur LEN-ge mo jaj WEN-te"],
+  ["praca","Ile palet?","Hvor mange paller?","wur MAN-ge PA-ler"],
+  ["praca","Macie wózek widłowy?","Har dere en truck?","har DE-re en TRÖK"],
+  ["praca","Możesz tu podpisać?","Kan du signere her?","kan dü sig-NE-re HER"],
+  ["praca","Ładunek jest uszkodzony","Lasten er skadet","LAS-ten er SKA-de"],
+  ["praca","Czy mogę zostawić naczepę?","Kan jeg sette fra meg hengeren?","kan jaj SE-te fra maj HEN-ge-ren"],
+  ["praca","Pokierujesz mnie przy cofaniu?","Kan du dirigere meg når jeg rygger?","kan dü di-ri-SZE-re maj nor jaj RÜ-ger"],
+  ["praca","Muszę teraz zrobić pauzę","Jeg må ta pause nå","jaj mo ta PEU-se NO","Np. przy czasie pracy na tachografie"],
+  ["praca","Mam opóźnienie","Jeg er forsinket","jaj er for-SIN-ket"],
+  ["praca","Będę za godzinę","Jeg kommer om en time","jaj KO-mer om en TI-me"],
+  ["praca","Gdzie mogę zaparkować?","Hvor kan jeg parkere?","wur kan jaj par-KE-re"],
+  ["praca","Jest tu toaleta albo prysznic?","Finnes det toalett eller dusj her?","FI-nes de tu-a-LET E-ler DÜSZ her"],
+
+  ["droga","Oto moje prawo jazdy","Her er førerkortet mitt","her er FÖ-rer-kor-te mit"],
+  ["droga","Oto karta kierowcy do tachografu","Her er sjåførkortet","her er szo-FÖR-kor-te"],
+  ["droga","Czy zrobiłem coś źle?","Har jeg gjort noe galt?","har jaj JUT NU-e GALT"],
+  ["droga","Jadę z Oslo do Bergen","Jeg kjører fra Oslo til Bergen","jaj ŚÖ-rer fra US-lu til BER-gen"],
+  ["droga","Czy droga jest otwarta?","Er veien åpen?","er WEJ-en O-pen"],
+  ["droga","Czy przełęcz jest zamknięta?","Er fjellovergangen stengt?","er FJEL-o-wer-gan-en STENGT"],
+  ["droga","Czy jest jazda w kolumnie?","Er det kolonnekjøring?","er de ku-LO-ne-śö-ring"],
+  ["droga","Czy muszę założyć łańcuchy?","Må jeg legge på kjetting?","mo jaj LE-ge po ŚE-ting"],
+  ["droga","Tu jest korek","Det er kø her","de er KÖ her"],
+  ["droga","Gdzie jest dystrybutor dla ciężarówek?","Hvor er dieselpumpen for lastebiler?","wur er DI-sel-pum-pen for LAS-te-bi-ler"],
+  ["droga","Sprzedajecie AdBlue?","Selger dere AdBlue?","SEL-ler DE-re ad-BLU"],
+  ["droga","Mogę zapłacić kartą?","Kan jeg betale med kort?","kan jaj be-TA-le me KUT"],
+  ["droga","Gdzie jest najbliższy parking?","Hvor er nærmeste rasteplass?","wur er NER-mes-te RAS-te-plas"],
+  ["droga","Czy tu jest opłata drogowa?","Er det bompenger her?","er de BUM-pen-ger HER"],
+  ["droga","Kiedy odpływa następny prom?","Når går neste ferje?","nor GOR NES-te FER-je"],
+  ["droga","Jeden bilet na ciężarówkę, proszę","Én billett for lastebil, takk","EN bi-LET for LAS-te-bil, TAK"],
+  ["droga","Ile ma naczepa? 16,5 metra","Vogntoget er seksten og en halv meter","WONG-to-ge er SEJ-sten o en HAL ME-ter","Długość zestawu, o którą pytają na promie"],
+
+  ["warsztat","Moja ciężarówka stanęła","Lastebilen min har stoppet","LAS-te-bi-len min har STO-pet"],
+  ["warsztat","Złapałem gumę","Jeg har punktert","jaj har pünk-TERT"],
+  ["warsztat","Potrzebuję pomocy drogowej","Jeg trenger bergingsbil","jaj TREN-ger BER-gings-bil"],
+  ["warsztat","Stoję na poboczu","Jeg står i veikanten","jaj STOR i WEJ-kan-ten"],
+  ["warsztat","Jestem na E6, na północ od Trondheim","Jeg er på E6, nord for Trondheim","jaj er po E-SEKS, NUR for TRON-hejm"],
+  ["warsztat","Gdzie jest najbliższy warsztat?","Hvor er nærmeste verksted?","wur er NER-mes-te WERK-sted"],
+  ["warsztat","Hamulce źle działają","Bremsene fungerer ikke ordentlig","BREM-se-ne fün-GE-rer I-ke OR-ent-li"],
+  ["warsztat","Świeci się kontrolka","Det lyser en varsellampe","de LÜ-ser en WAR-sel-lam-pe"],
+  ["warsztat","Ile potrwa naprawa?","Hvor lang tid tar reparasjonen?","wur LANG tid tar re-pa-ra-SZU-nen"],
+  ["warsztat","Ile to kosztuje?","Hva koster det?","WA KOS-ter de"],
+
+  ["urzad","Mam umówioną wizytę na dziesiątą","Jeg har en avtale klokka ti","jaj har en AW-ta-le KLO-ka TI"],
+  ["urzad","Gdzie wziąć numerek do kolejki?","Hvor tar jeg kønummer?","wur TAR jaj KÖ-nü-mer"],
+  ["urzad","Chcę złożyć wniosek o kartę podatkową","Jeg vil søke om skattekort","jaj wil SÖ-ke om SKA-te-kort"],
+  ["urzad","Potrzebuję numeru D","Jeg trenger et D-nummer","jaj TREN-ger et DE-nü-mer"],
+  ["urzad","Jakich dokumentów potrzebuję?","Hvilke dokumenter trenger jeg?","WIL-ke du-kü-MEN-ter TREN-ger jaj"],
+  ["urzad","Oto mój paszport","Her er passet mitt","her er PA-se mit"],
+  ["urzad","Pracuję dla polskiej firmy","Jeg jobber for et polsk firma","jaj JO-ber for et POLSK FIR-ma"],
+  ["urzad","Dostałem list z NAV","Jeg har fått et brev fra NAV","jaj har FOT et BREW fra NAW"],
+  ["urzad","Nie rozumiem tego formularza","Jeg forstår ikke dette skjemaet","jaj for-STOR I-ke DE-te SZE-ma-e"],
+  ["urzad","Możesz to zapisać?","Kan du skrive det ned?","kan dü SKRI-we de NE"],
+  ["urzad","Czy mogę dostać tłumacza?","Kan jeg få en tolk?","kan jaj FO en TOLK"],
+  ["urzad","W jakich godzinach jest otwarte?","Når har dere åpent?","nor har DE-re O-pent"],
+  ["urzad","Chcę zgłosić kradzież","Jeg vil anmelde et tyveri","jaj wil AN-me-le et tü-we-RI"],
+
+  ["zdrowie","Potrzebuję lekarza","Jeg trenger en lege","jaj TREN-ger en LE-ge"],
+  ["zdrowie","Gdzie jest pomoc lekarska (legevakt)?","Hvor er legevakten?","wur er LE-ge-wak-ten"],
+  ["zdrowie","Boli mnie tutaj","Jeg har vondt her","jaj har WUNT HER"],
+  ["zdrowie","Bolą mnie plecy","Jeg har vondt i ryggen","jaj har WUNT i RÜ-gen"],
+  ["zdrowie","Boli mnie głowa","Jeg har hodepine","jaj har HU-de-pi-ne"],
+  ["zdrowie","Mam gorączkę","Jeg har feber","jaj har FE-ber"],
+  ["zdrowie","Mam alergię na…","Jeg er allergisk mot …","jaj er a-LER-gisk mut …"],
+  ["zdrowie","Ma Pan coś na przeziębienie?","Har du noe mot forkjølelse?","har dü NU-e mut for-ŚÖ-lel-se"],
+  ["zdrowie","Mam europejską kartę ubezpieczenia (EKUZ)","Jeg har europeisk helsetrygdkort","jaj har eu-ru-PE-isk HEL-se-trüg-kort"],
+
+  ["sklep","Ile to kosztuje?","Hvor mye koster dette?","wur MÜ-e KOS-ter DE-te"],
+  ["sklep","Poproszę kawę","Kan jeg få en kaffe, takk?","kan jaj FO en KA-fe, TAK"],
+  ["sklep","Poproszę…","Jeg vil gjerne ha …","jaj wil JER-ne HA …"],
+  ["sklep","Macie danie dnia?","Har dere dagens rett?","har DE-re DA-gens RET"],
+  ["sklep","Mogę prosić o paragon?","Kan jeg få kvittering?","kan jaj FO kwi-TE-ring"],
+  ["sklep","Potrzebujesz torby?","Trenger du pose?","TREN-ger dü PU-se","Tak zapyta kasjer"],
+  ["sklep","Tak, poproszę","Ja, takk","JA, TAK"],
+  ["sklep","Nie, dziękuję","Nei, takk","NAJ, TAK"],
+  ["sklep","Gdzie jest toaleta?","Hvor er toalettet?","wur er tu-a-LE-te"],
+  ["sklep","Czy to miejsce jest wolne?","Er det ledig her?","er de LE-di HER"],
+
+  ["sos","Pomocy!","Hjelp!","JELP"],
+  ["sos","Dzwoń po karetkę! (113)","Ring 113!","RING en-en-TRE"],
+  ["sos","Wezwij policję!","Ring politiet!","RING pu-li-TI-e"],
+  ["sos","Zdarzył się wypadek","Det har skjedd en ulykke","de har SZED en Ü-lü-ke"],
+  ["sos","Ktoś jest ranny","Noen er skadet","NU-en er SKA-de"],
+  ["sos","Pali się!","Det brenner!","de BRE-ner"],
+
+  ["liczby","1 · 2 · 3 · 4 · 5","en · to · tre · fire · fem","EN · TU · TRE · FI-re · FEM"],
+  ["liczby","6 · 7 · 8 · 9 · 10","seks · sju · åtte · ni · ti","SEKS · SZÜ · O-te · NI · TI"],
+  ["liczby","20 · 100 · 1000","tjue · hundre · tusen","ŚÜ-e · HÜN-dre · TÜ-sen"],
+  ["liczby","dziś · jutro · wczoraj","i dag · i morgen · i går","i DAG · i MO-ren · i GOR"],
+  ["liczby","Która godzina?","Hva er klokka?","WA er KLO-ka"],
+  ["liczby","Jest wpół do trzeciej (2:30)","Klokka er halv tre","KLO-ka er HAL TRE"],
+  ["liczby","poniedziałek · wtorek · środa","mandag · tirsdag · onsdag","MAN-da · TISZ-da · UNS-da"],
+  ["liczby","czwartek · piątek · sobota · niedziela","torsdag · fredag · lørdag · søndag","TOSZ-da · FRE-da · LÖR-da · SÖN-da"],
+  ["small","Co słychać?","Hva skjer?","WA SZER"],
+  ["small","Wszystko w porządku?","Går det bra?","gor de BRA"],
+  ["small","Dokąd jedziesz?","Hvor skal du?","WUR skal dü"],
+  ["small","Daleko dziś jechałeś?","Har du kjørt langt i dag?","har dü ŚÖT LANGT i DAG"],
+  ["small","Ile lat jeździsz ciężarówką?","Hvor lenge har du kjørt lastebil?","wur LEN-ge har dü ŚÖT LAS-te-bil"],
+  ["small","Jeżdżę już dwadzieścia lat","Jeg har kjørt i tjue år","jaj har ŚÖT i ŚÜ-e OR"],
+  ["small","Fajna ciężarówka!","Fin lastebil!","FIN LAS-te-bil"],
+  ["small","Gdzie tu można dobrze zjeść?","Hvor kan man spise godt her?","wur kan man SPI-se GOT her"],
+  ["small","Moja rodzina jest w Polsce","Familien min er i Polen","fa-MI-li-en min er i PU-len"],
+  ["small","Tęsknię za rodziną","Jeg savner familien","jaj SAW-ner fa-MI-li-en"],
+  ["small","Jadę do domu na święta","Jeg skal hjem til jul","jaj skal JEM til JÜL"],
+  ["small","Wesołych świąt!","God jul!","gu JÜL"],
+  ["small","Szczęśliwego Nowego Roku!","Godt nytt år!","got NÜT OR"],
+  ["small","Wszystkiego najlepszego! (urodziny)","Gratulerer med dagen!","gra-tü-LE-rer me DA-gen"],
+
+  ["praca","Gdzie jest wejście?","Hvor er inngangen?","wur er IN-gan-en"],
+  ["praca","Zaczekaj chwilę","Vent litt","WENT LIT"],
+  ["praca","Ile waży ładunek?","Hvor mye veier lasten?","wur MÜ-e WEJ-er LAS-ten"],
+  ["praca","Jaka ma być temperatura? (chłodnia)","Hvilken temperatur skal det være?","WIL-ken tem-pe-ra-TÜR skal de WE-re"],
+  ["praca","Czy ładunek jest zabezpieczony?","Er lasten sikret?","er LAS-ten SIK-ret"],
+  ["praca","Potrzebuję pasów","Jeg trenger stropper","jaj TREN-ger STRO-per"],
+  ["praca","Brakuje jednej palety","Det mangler én pall","de MAN-gler EN PAL"],
+  ["praca","Wymieniamy palety?","Bytter vi paller?","BÜ-ter wi PA-ler"],
+  ["praca","Gdzie odstawić puste palety?","Hvor skal jeg sette tomme paller?","wur skal jaj SE-te TO-me PA-ler"],
+  ["praca","Oto plomba","Her er plomben","her er PLUM-ben"],
+  ["praca","Muszę podpiąć naczepę","Jeg skal koble på hengeren","jaj skal KOB-le po HEN-ge-ren"],
+  ["praca","Gotowe! / Skończyłem","Ferdig! / Jeg er ferdig","FE-di / jaj er FE-di"],
+
+  ["telefon","Cześć, tu … z firmy …","Hei, det er … fra …","HEJ, de ER … fra …"],
+  ["telefon","Dzwonię w sprawie dostawy","Jeg ringer angående leveringen","jaj RIN-ger AN-go-e-ne le-WE-rin-gen"],
+  ["telefon","Jestem już na miejscu","Jeg er på plass nå","jaj er po PLAS NO"],
+  ["telefon","Nikt nie otwiera bramy","Ingen åpner porten","IN-gen OP-ner PU-ten"],
+  ["telefon","Jaki jest dokładny adres?","Hva er adressen?","WA er a-DRE-sen"],
+  ["telefon","Możesz mi wysłać lokalizację?","Kan du sende meg posisjonen?","kan dü SE-ne maj pu-si-SZU-nen"],
+  ["telefon","Możesz mi to napisać w SMS?","Kan du sende meg en melding?","kan dü SE-ne maj en MEL-ing"],
+  ["telefon","Słabo cię słyszę","Jeg hører deg dårlig","jaj HÖ-rer daj DO-li"],
+  ["telefon","Mam słaby zasięg","Jeg har dårlig dekning","jaj har DO-li DEK-ning"],
+  ["telefon","Oddzwonię później","Jeg ringer tilbake senere","jaj RIN-ger til-BA-ke SE-ne-re"],
+  ["telefon","Rozumiem","Jeg forstår","jaj for-STOR"],
+
+  ["droga","Pomyliłem drogę","Jeg har kjørt feil","jaj har ŚÖT FAJL"],
+  ["droga","Czy da się tu zawrócić?","Kan jeg snu her?","kan jaj SNÜ her"],
+  ["droga","Gdzie jest zjazd na …?","Hvor er avkjørselen til …?","wur er AW-śör-se-len til …"],
+  ["droga","Jaka jest wysokość mostu?","Hvor høy er broen?","wur HÖJ er BRU-en"],
+  ["droga","Mój samochód ma cztery metry wysokości","Bilen er fire meter høy","BI-len er FI-re ME-ter HÖJ"],
+  ["droga","Gdzie jest stacja kontroli pojazdów?","Hvor er kontrollstasjonen?","wur er kun-TROL-sta-szu-nen","Waga i kontrola Statens vegvesen"],
+  ["droga","Czy mogę tu spać w kabinie?","Kan jeg sove i bilen her?","kan jaj SO-we i BI-len HER"],
+  ["droga","Ile kosztuje parking?","Hva koster parkering?","WA KOS-ter par-KE-ring"],
+  ["droga","Muszę zrobić pauzę tygodniową","Jeg må ta ukehvil","jaj mo ta Ü-ke-wil"],
+
+  ["pogoda","Jest ślisko","Det er glatt","de er GLAT"],
+  ["pogoda","Na drodze jest lód","Det er is på veien","de er IS po WEJ-en"],
+  ["pogoda","Pada śnieg","Det snør","de SNÖR"],
+  ["pogoda","Jest mgła","Det er tåke","de er TO-ke"],
+  ["pogoda","Mocno wieje","Det blåser kraftig","de BLO-ser KRAF-ti"],
+  ["pogoda","Jak zimno jest na zewnątrz?","Hvor kaldt er det ute?","wur KALT er de Ü-te"],
+  ["pogoda","Minus dwadzieścia stopni","Minus tjue grader","MI-nüs ŚÜ-e GRA-der"],
+  ["pogoda","Czy droga jest posypana?","Er veien strødd?","er WEJ-en STRÖD"],
+  ["pogoda","Czy pług już tu był?","Har brøytebilen vært her?","har BRÖJ-te-bi-len WET her"],
+  ["pogoda","Droga zamknięta przez osuwisko","Veien er stengt på grunn av ras","WEJ-en er STENGT po GRÜN aw RAS"],
+  ["pogoda","Muszę czekać, aż otworzą drogę","Jeg må vente til veien åpner","jaj mo WEN-te til WEJ-en OP-ner"],
+
+  ["warsztat","Silnik się przegrzewa","Motoren blir for varm","mu-TU-ren blir for WARM"],
+  ["warsztat","Akumulator jest rozładowany","Batteriet er flatt","ba-te-RI-e er FLAT"],
+  ["warsztat","Możesz mi pomóc?","Kan du hjelpe meg?","kan dü JEL-pe maj"],
+
+  ["urzad","Mieszkam w …","Jeg bor i …","jaj BUR i …"],
+  ["urzad","Chcę otworzyć konto w banku","Jeg vil åpne en bankkonto","jaj wil OP-ne en BANK-kon-tu"],
+  ["urzad","Jaki jest status mojej sprawy?","Hva er status på saken min?","WA er STA-tüs po SA-ken min"],
+  ["urzad","Kiedy dostanę odpowiedź?","Når får jeg svar?","nor FOR jaj SWAR"],
+  ["urzad","Ile wynosi mandat?","Hvor mye er boten?","wur MÜ-e er BU-ten"],
+  ["urzad","Mogę zapłacić później?","Kan jeg betale senere?","kan jaj be-TA-le SE-ne-re"],
+
+  ["zdrowie","Źle się czuję","Jeg føler meg dårlig","jaj FÖ-ler maj DO-li"],
+  ["zdrowie","Kręci mi się w głowie","Jeg er svimmel","jaj er SWI-mel"],
+  ["zdrowie","Skaleczyłem się","Jeg har skåret meg","jaj har SKO-ret maj"],
+  ["zdrowie","Boli mnie ząb","Jeg har tannpine","jaj har TAN-pi-ne"],
+  ["zdrowie","Potrzebuję dentysty","Jeg trenger en tannlege","jaj TREN-ger en TAN-le-ge"],
+  ["zdrowie","Coś przeciwbólowego, proszę","Noe smertestillende, takk","NU-e SME-te-sti-le-ne, TAK"],
+  ["zdrowie","Biorę leki na …","Jeg tar medisiner for …","jaj tar me-di-SI-ner for …"],
+  ["zdrowie","Mam cukrzycę","Jeg har diabetes","jaj har di-a-BE-tes"],
+
+  ["sklep","Gdzie znajdę …?","Hvor finner jeg …?","wur FI-ner jaj …"],
+  ["sklep","Kawa na wynos, proszę","En kaffe til å ta med, takk","en KA-fe til o TA me, TAK"],
+  ["sklep","Na miejscu","Spise her","SPI-se HER"],
+  ["sklep","Parówkę w placku, proszę","Én pølse med lompe, takk","EN PÖL-se me LUM-pe, TAK","Klasyk z norweskiej stacji benzynowej"],
+  ["sklep","Poproszę rachunek","Kan jeg få regningen?","kan jaj FO RAJ-nin-gen"],
+  ["sklep","Otwarte w niedzielę?","Har dere åpent på søndag?","har DE-re O-pent po SÖN-da"],
+
+  ["sos","Gdzie jest najbliższy szpital?","Hvor er nærmeste sykehus?","wur er NER-mes-te SÜ-ke-hüs"],
+  ["sos","Nie mogę oddychać","Jeg får ikke puste","jaj FOR I-ke PÜS-te"],
+  ["sos","Zgubiłem portfel","Jeg har mistet lommeboka","jaj har MIS-tet LUM-me-bu-ka"],
+  ["sos","Ktoś ukradł mi …","Noen har stjålet …","NU-en har STJO-let …"],
+
+  ["liczby","11 · 12 · 13 · 14 · 15","elleve · tolv · tretten · fjorten · femten","EL-we · TOL · TRE-ten · FJU-ten · FEM-ten"],
+  ["liczby","30 · 40 · 50","tretti · førti · femti","TRE-ti · FÖ-ti · FEM-ti"],
+  ["liczby","rano · wieczorem · w nocy","om morgenen · om kvelden · om natta","om MO-re-nen · om KWEL-en · om NA-ta"],
+  ["liczby","Kwadrans po siódmej","Kvart over sju","KWAT o-wer SZÜ"],
+  ["liczby","Za dziesięć minut","Om ti minutter","om TI mi-NÜ-ter"],
+  ["liczby","W przyszłym tygodniu","Neste uke","NES-te Ü-ke"]
+];
+
+const ALL = P.map((r, i) => ({ id: i, cat: r[0], pl: r[1], no: r[2], pr: r[3], note: r[4] || "" }));
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/ø/g, "o").replace(/æ/g, "ae");
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let favs = new Set(store.get("npv-favs", []));
+let state = { cat: store.get("npv-cat", "all"), mode: "list", q: "" };
+
+/* ---------- Speech ---------- */
+let noVoice = null, voicesChecked = false;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  if (!vs.length) return;
+  voicesChecked = true;
+  noVoice = vs.find(v => /^nb/i.test(v.lang)) || vs.find(v => /^no/i.test(v.lang)) || vs.find(v => /^nn/i.test(v.lang)) || null;
+  render();
+}
+if ("speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text, slow, card) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/·/g, ",").replace(/…/g, ""));
+  u.lang = "nb-NO";
+  if (noVoice) u.voice = noVoice;
+  u.rate = slow ? 0.6 : 0.9;
+  if (card) { card.classList.add("speaking"); u.onend = u.onerror = () => card.classList.remove("speaking"); }
+  speechSynthesis.speak(u);
+}
+
+/* ---------- UI ---------- */
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+
+function renderChips() {
+  const count = c => c === "all" ? ALL.length : c === "fav" ? favs.size : ALL.filter(p => p.cat === c).length;
+  const items = [{ id: "all", name: "Wszystko" }, { id: "fav", name: "Ulubione" }, ...CATS];
+  $("#chips").innerHTML = items.map(c =>
+    `<button class="chip" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${esc(c.name)}<span class="n">${count(c.id)}</span></button>`).join("");
+}
+
+function filtered() {
+  let list = ALL;
+  if (state.q) {
+    const q = norm(state.q);
+    list = list.filter(p => norm(p.pl + " " + p.no + " " + p.note).includes(q));
+  } else if (state.cat === "fav") list = list.filter(p => favs.has(p.id));
+  else if (state.cat !== "all") list = list.filter(p => p.cat === state.cat);
+  return list;
+}
+
+function cardHTML(p) {
+  return `<article class="card" data-id="${p.id}">
+    <div class="txt">
+      <div class="pl">${esc(p.pl)}</div>
+      <div class="no" lang="nb">${esc(p.no)}</div>
+      <div class="pr">${esc(p.pr)}</div>
+      ${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}
+    </div>
+    <div class="acts">
+      <button class="ib play" data-act="play" aria-label="Posłuchaj: ${esc(p.no)}">${ICON_PLAY}</button>
+      <button class="ib slow" data-act="slow" aria-label="Posłuchaj wolno">wolno</button>
+      <button class="ib star" data-act="fav" aria-pressed="${favs.has(p.id)}" aria-label="Dodaj do ulubionych">${ICON_STAR}</button>
+    </div>
+  </article>`;
+}
+
+function legendHTML() {
+  return `<details class="legend" id="legend">
+    <summary>Jak czytać wymowę w nawiasach</summary>
+    <ul>
+      <li><code>WIELKIE</code> litery to sylaba z akcentem: <i>TÜ-sen TAK</i></li>
+      <li><code>ü</code> powiedz „i”, ale z ustami ułożonymi jak do „u” (norweskie u, y)</li>
+      <li><code>ö</code> powiedz „e”, ale z ustami jak do „o” (norweskie ø)</li>
+      <li><code>ś</code> miękkie, jak w „siano” (norweskie kj, tj)</li>
+      <li><code>sz</code> jak po polsku (norweskie sj, skj, rs)</li>
+      <li><code>o</code> to norweskie å, a norweskie o czyta się często jak <code>u</code></li>
+      <li>Reszta czyta się po polsku: <i>w</i> = w, <i>j</i> = j</li>
+    </ul>
+  </details>`;
+}
+
+function voiceNotice() {
+  if (!("speechSynthesis" in window)) return `<div class="notice">Ta przeglądarka nie odtwarza mowy. Wymowa w nawiasach nadal pomoże.</div>`;
+  if (voicesChecked && !noVoice) return `<div class="notice">Nie znaleziono norweskiego głosu w tej przeglądarce, więc odsłuch może brzmieć dziwnie. Na telefonie (Android, iPhone) norweski głos zwykle jest dostępny; na Androidzie można go dodać w Ustawienia → Zamiana tekstu na mowę.</div>`;
+  return "";
+}
+
+function renderList() {
+  const list = filtered();
+  let html = voiceNotice();
+  const cat = CATS.find(c => c.id === state.cat);
+  if (!state.q && cat) html += `<div class="tip"><b>Dobrze wiedzieć</b>${esc(cat.tip)}</div>`;
+  if (!state.q && state.cat === "all") html += legendHTML();
+  if (!list.length) {
+    html += `<div class="empty">${state.cat === "fav" && !state.q ? "Nie masz jeszcze ulubionych. Stuknij gwiazdkę przy zwrocie, żeby go tu zapisać." : "Nic nie znaleziono. Spróbuj innego słowa."}</div>`;
+  } else if (state.cat === "all" && !state.q) {
+    for (const c of CATS) {
+      const items = list.filter(p => p.cat === c.id);
+      html += `<h2 class="cat">${esc(c.name)}</h2><div class="list">${items.map(cardHTML).join("")}</div>`;
+    }
+  } else {
+    html += `<div class="list">${list.map(cardHTML).join("")}</div>`;
+  }
+  html += `<footer>Zrobione z miłością dla Taty. Norweski bokmål, wymowa wschodnionorweska (okolice Oslo). Na północy i zachodzie kraju brzmi trochę inaczej.</footer>`;
+  $("#out").innerHTML = html;
+}
+
+/* Practice */
+let drill = { deck: [], i: 0, shown: false, good: 0, seen: 0 };
+function newDeck() {
+  const base = filtered();
+  drill.deck = base.slice().sort(() => Math.random() - 0.5);
+  drill.i = 0; drill.shown = false; drill.good = 0; drill.seen = 0;
+}
+function renderDrill() {
+  if (!drill.deck.length) newDeck();
+  const p = drill.deck[drill.i];
+  if (!p) { $("#out").innerHTML = `<div class="empty">Brak zwrotów w tej kategorii.</div>`; return; }
+  const catName = (CATS.find(c => c.id === p.cat) || {}).name || "";
+  $("#out").innerHTML = voiceNotice() + `<section class="drill" data-id="${p.id}">
+    <div class="meta">${esc(catName)} · ${drill.i + 1} / ${drill.deck.length}</div>
+    <div class="q">${esc(p.pl)}</div>
+    <div class="a">${drill.shown
+      ? `<div class="no" lang="nb">${esc(p.no)}</div><div class="pr">${esc(p.pr)}</div>`
+      : `<div class="hidden-a">Powiedz to po norwesku na głos, potem sprawdź.</div>`}</div>
+    <div class="btns">${drill.shown
+      ? `<button class="btn" data-d="again">Jeszcze nie umiem</button><button class="btn good" data-d="good">Umiem</button><button class="btn" data-d="play" aria-label="Posłuchaj">Posłuchaj</button>`
+      : `<button class="btn primary" data-d="show">Pokaż odpowiedź</button>`}</div>
+    <div class="score">Umiesz: ${drill.good} z ${drill.seen}</div>
+  </section>`;
+}
+
+function render() {
+  renderChips();
+  $("#m-list").setAttribute("aria-pressed", state.mode === "list");
+  $("#m-drill").setAttribute("aria-pressed", state.mode === "drill");
+  state.mode === "list" ? renderList() : renderDrill();
+}
+
+/* ---------- Events ---------- */
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  state.cat = b.dataset.cat; store.set("npv-cat", state.cat);
+  state.q = ""; $("#q").value = "";
+  newDeck(); render(); window.scrollTo({ top: 0 });
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value.trim(); newDeck(); render(); });
+$("#m-list").addEventListener("click", () => { state.mode = "list"; render(); });
+$("#m-drill").addEventListener("click", () => { state.mode = "drill"; newDeck(); render(); });
+
+$("#out").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const host = b.closest("[data-id]"); const p = host && ALL[+host.dataset.id];
+  if (b.dataset.act === "play") speak(p.no, false, host);
+  else if (b.dataset.act === "slow") speak(p.no, true, host);
+  else if (b.dataset.act === "fav") {
+    favs.has(p.id) ? favs.delete(p.id) : favs.add(p.id);
+    store.set("npv-favs", [...favs]);
+    b.setAttribute("aria-pressed", favs.has(p.id));
+    renderChips();
+    if (state.cat === "fav") renderList();
+  }
+  else if (b.dataset.d === "show") { drill.shown = true; renderDrill(); speak(p.no, false); }
+  else if (b.dataset.d === "play") speak(p.no, false);
+  else if (b.dataset.d === "good" || b.dataset.d === "again") {
+    drill.seen++;
+    if (b.dataset.d === "good") drill.good++;
+    else drill.deck.push(p); // repeat later
+    drill.i++; drill.shown = false;
+    if (drill.i >= drill.deck.length) { newDeck(); }
+    renderDrill();
+  }
+});
+
+if (!["all", "fav", ...CATS.map(c => c.id)].includes(state.cat)) state.cat = "all";
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+
+</html>

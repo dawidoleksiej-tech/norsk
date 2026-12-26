@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3d6e"/><stop offset=".6" stop-color="#0b4f8a"/><stop offset="1" stop-color="#2a78b8"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path d="M0 330 L110 200 L170 260 L260 140 L350 250 L420 190 L512 280 L512 512 L0 512Z" fill="#ffffff" fill-opacity=".16"/>
+  <path d="M260 140 L292 182 L276 178 L260 194 L244 178 L228 182Z" fill="#ffffff" fill-opacity=".8"/>
+  <path d="M0 400 L130 300 L230 350 L340 280 L512 380 L512 512 L0 512Z" fill="#06223f" fill-opacity=".55"/>
+  <path d="M176 512 L244 380 L268 380 L336 512Z" fill="#0b1626" fill-opacity=".7"/>
+  <path d="M256 388 V404 M256 422 V446 M256 466 V512" stroke="#ffd34d" stroke-width="7"/>
+  <rect x="166" y="52" width="180" height="96" rx="16" fill="#0f7a3c" stroke="#fff" stroke-width="10"/>
+  <text x="256" y="120" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, DejaVu Sans Condensed, sans-serif" font-weight="800" font-size="60" fill="#fff">PL·NO</text>
+</svg>
